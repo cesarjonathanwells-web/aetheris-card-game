@@ -1,0 +1,12 @@
+{
+  "name": "aetheris-card-game",
+  "version": "1.0.0",
+  "description": "AETHERIS: Clash of the Primal Shards — A strategic card game",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHERIS — Card Gallery</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg-primary: #0d0d1a;
+    --bg-secondary: #14142b;
+    --bg-card: #1a1a2e;
+    --text-primary: #e8e8f0;
+    --text-secondary: #9898b0;
+    --text-muted: #606078;
+    --border: #2a2a45;
+    --pyraxis: #DC2626;
+    --tideborn: #0891B2;
+    --verdantis: #059669;
+    --luminara: #D4AF37;
+    --umbrath: #7C3AED;
+    --rarity-common: #9CA3AF;
+    --rarity-uncommon: #22C55E;
+    --rarity-rare: #3B82F6;
+    --rarity-mythic: #F97316;
+    --rarity-primal: linear-gradient(135deg, #DC2626, #D4AF37, #059669, #0891B2, #7C3AED);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+  }
+
+  h1, h2, h3 { font-family: 'Cinzel', serif; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    text-align: center;
+  }
+  .header h1 {
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    background: linear-gradient(135deg, var(--pyraxis), var(--luminara), var(--verdantis), var(--tideborn), var(--umbrath));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  /* Controls */
+  .controls {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+  .control-group {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .control-group label {
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+  }
+  .load-btn {
+    background: linear-gradient(135deg, #3B82F6, #7C3AED);
+    color: white;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .load-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 15px rgba(124,58,237,0.4); }
+  #fileInput { display: none; }
+
+  .domain-btn {
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .domain-btn.active { color: white; }
+  .domain-btn[data-domain="Pyraxis"].active { border-color: var(--pyraxis); background: rgba(220,38,38,0.2); color: var(--pyraxis); }
+  .domain-btn[data-domain="Tideborn"].active { border-color: var(--tideborn); background: rgba(8,145,178,0.2); color: var(--tideborn); }
+  .domain-btn[data-domain="Verdantis"].active { border-color: var(--verdantis); background: rgba(5,150,105,0.2); color: var(--verdantis); }
+  .domain-btn[data-domain="Luminara"].active { border-color: var(--luminara); background: rgba(212,175,55,0.2); color: var(--luminara); }
+  .domain-btn[data-domain="Umbrath"].active { border-color: var(--umbrath); background: rgba(124,58,237,0.2); color: var(--umbrath); }
+  .domain-btn[data-domain="All"].active { border-color: #666; background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+  select, .search-input {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-family: inherit;
+  }
+  .search-input { width: 200px; }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  /* Stats bar */
+  .stats-bar {
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 2rem;
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    align-items: center;
+  }
+  .stat { display: flex; align-items: center; gap: 0.3rem; }
+  .stat-value { color: var(--text-primary); font-weight: 600; }
+
+  /* Main layout */
+  .main-layout {
+    display: flex;
+    min-height: calc(100vh - 180px);
+  }
+
+  /* Card grid */
+  .gallery {
+    flex: 1;
+    padding: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.2rem;
+    align-content: start;
+  }
+
+  /* Empty state */
+  .empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--text-muted);
+  }
+  .empty-state h2 { font-size: 1.5rem; margin-bottom: 1rem; color: var(--text-secondary); }
+  .empty-state p { max-width: 400px; margin: 0 auto; line-height: 1.6; }
+
+  /* Card */
+  .card {
+    background: var(--bg-card);
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-4px) scale(1.02);
+    z-index: 10;
+  }
+  .card[data-domain="Pyraxis"]:hover { box-shadow: 0 8px 30px rgba(220,38,38,0.3); border-color: var(--pyraxis); }
+  .card[data-domain="Tideborn"]:hover { box-shadow: 0 8px 30px rgba(8,145,178,0.3); border-color: var(--tideborn); }
+  .card[data-domain="Verdantis"]:hover { box-shadow: 0 8px 30px rgba(5,150,105,0.3); border-color: var(--verdantis); }
+  .card[data-domain="Luminara"]:hover { box-shadow: 0 8px 30px rgba(212,175,55,0.3); border-color: var(--luminara); }
+  .card[data-domain="Umbrath"]:hover { box-shadow: 0 8px 30px rgba(124,58,237,0.3); border-color: var(--umbrath); }
+
+  .card-header {
+    padding: 0.6rem 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card[data-domain="Pyraxis"] .card-header { background: linear-gradient(135deg, rgba(220,38,38,0.3), rgba(220,38,38,0.1)); }
+  .card[data-domain="Tideborn"] .card-header { background: linear-gradient(135deg, rgba(8,145,178,0.3), rgba(8,145,178,0.1)); }
+  .card[data-domain="Verdantis"] .card-header { background: linear-gradient(135deg, rgba(5,150,105,0.3), rgba(5,150,105,0.1)); }
+  .card[data-domain="Luminara"] .card-header { background: linear-gradient(135deg, rgba(212,175,55,0.3), rgba(212,175,55,0.1)); }
+  .card[data-domain="Umbrath"] .card-header { background: linear-gradient(135deg, rgba(124,58,237,0.3), rgba(124,58,237,0.1)); }
+
+  .card-cost {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .cost-generic {
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+  .cost-pip {
+    border-radius: 50%;
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 900;
+    color: white;
+  }
+
+  .rarity-gem {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .rarity-gem.Common { background: var(--rarity-common); }
+  .rarity-gem.Uncommon { background: var(--rarity-uncommon); }
+  .rarity-gem.Rare { background: var(--rarity-rare); }
+  .rarity-gem.Mythic { background: var(--rarity-mythic); }
+  .rarity-gem.Primal { background: var(--rarity-primal); animation: primal-glow 2s infinite; }
+  @keyframes primal-glow {
+    0%, 100% { box-shadow: 0 0 6px rgba(220,38,38,0.6); }
+    20% { box-shadow: 0 0 6px rgba(212,175,55,0.6); }
+    40% { box-shadow: 0 0 6px rgba(5,150,105,0.6); }
+    60% { box-shadow: 0 0 6px rgba(8,145,178,0.6); }
+    80% { box-shadow: 0 0 6px rgba(124,58,237,0.6); }
+  }
+
+  .card-art {
+    height: 160px;
+    background: rgba(255,255,255,0.03);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    overflow: hidden;
+  }
+  .card-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.5s ease;
+  }
+  .card-art img.loading { opacity: 0; }
+  .card-art img.loaded { opacity: 1; }
+  .card-art img.error { display: none; }
+  .card-art .art-fallback {
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    text-align: center;
+    font-style: italic;
+    line-height: 1.4;
+    padding: 0.8rem;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card-art .art-spinner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .card-art .art-spinner::after {
+    content: '';
+    width: 24px;
+    height: 24px;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: rgba(255,255,255,0.4);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .card-name-section {
+    padding: 0.5rem 0.8rem;
+    text-align: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+  .card-type-line {
+    font-size: 0.65rem;
+    color: var(--text-secondary);
+    margin-top: 0.15rem;
+  }
+
+  .card-body {
+    padding: 0.6rem 0.8rem;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    min-height: 60px;
+  }
+  .card-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 0.4rem;
+  }
+  .keyword-tag {
+    padding: 1px 6px;
+    border-radius: 10px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    border: 1px solid;
+    opacity: 0.85;
+  }
+  .card-ability { color: var(--text-primary); margin-bottom: 0.3rem; }
+  .card-flavor {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 0.65rem;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 0.3rem;
+    margin-top: 0.3rem;
+  }
+  .card-shatter {
+    color: #C084FC;
+    font-size: 0.65rem;
+    margin-top: 0.3rem;
+    padding: 3px 6px;
+    background: rgba(124,58,237,0.1);
+    border-radius: 4px;
+    border: 1px solid rgba(124,58,237,0.2);
+  }
+
+  .card-footer {
+    padding: 0.4rem 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .stat-badge {
+    width: 32px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 0.85rem;
+  }
+  .power-badge { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+  .toughness-badge { background: rgba(59,130,246,0.2); color: #93C5FD; border: 1px solid rgba(59,130,246,0.3); }
+  .card-id { font-size: 0.6rem; color: var(--text-muted); }
+
+  /* Deck Builder Sidebar */
+  .sidebar {
+    width: 280px;
+    background: var(--bg-secondary);
+    border-left: 1px solid var(--border);
+    padding: 1rem;
+    overflow-y: auto;
+    display: none;
+  }
+  .sidebar.open { display: block; }
+  .sidebar h3 { font-size: 0.9rem; margin-bottom: 0.5rem; }
+  .sidebar-toggle {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-right: none;
+    color: var(--text-secondary);
+    padding: 0.8rem 0.4rem;
+    cursor: pointer;
+    border-radius: 6px 0 0 6px;
+    font-size: 0.7rem;
+    writing-mode: vertical-lr;
+    z-index: 50;
+  }
+  .sidebar-toggle:hover { color: var(--text-primary); }
+  .deck-card-entry {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.75rem;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .deck-card-entry .remove-btn {
+    background: none;
+    border: none;
+    color: var(--pyraxis);
+    cursor: pointer;
+    font-size: 0.8rem;
+    padding: 0 4px;
+  }
+  .deck-count { color: var(--text-muted); font-size: 0.7rem; margin-bottom: 0.5rem; }
+  .export-btn {
+    background: rgba(59,130,246,0.2);
+    color: #93C5FD;
+    border: 1px solid rgba(59,130,246,0.3);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.75rem;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .export-btn:hover { background: rgba(59,130,246,0.3); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal-card {
+    background: var(--bg-card);
+    border-radius: 16px;
+    max-width: 400px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    animation: modal-in 0.3s ease;
+  }
+  @keyframes modal-in {
+    from { opacity: 0; transform: scale(0.9) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .modal-card .card-header { padding: 1rem 1.2rem; }
+  .modal-card .card-name { font-size: 1.3rem; }
+  .modal-card .card-type-line { font-size: 0.8rem; }
+  .modal-card .card-art { height: 240px; }
+  .modal-card .card-art .art-fallback { font-size: 0.85rem; }
+  .modal-card .card-body { padding: 1rem 1.2rem; font-size: 0.9rem; min-height: 80px; }
+  .modal-card .keyword-tag { font-size: 0.75rem; padding: 2px 10px; }
+  .modal-card .card-flavor { font-size: 0.8rem; }
+  .modal-card .card-shatter { font-size: 0.8rem; }
+  .modal-card .card-footer { padding: 0.8rem 1.2rem; }
+  .modal-card .stat-badge { width: 44px; height: 38px; font-size: 1.2rem; border-radius: 8px; }
+  .modal-card .card-id { font-size: 0.75rem; }
+  .modal-card .cost-generic, .modal-card .cost-pip { width: 28px; height: 28px; font-size: 0.9rem; }
+
+  .modal-close {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.8rem;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+    z-index: 10;
+  }
+  .modal-close:hover { color: var(--text-primary); }
+
+  .modal-actions {
+    padding: 0 1.2rem 1rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .modal-actions button {
+    flex: 1;
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .modal-actions button:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .controls { flex-direction: column; }
+    .gallery { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); padding: 1rem; gap: 0.8rem; }
+    .header h1 { font-size: 1.4rem; }
+    .sidebar { width: 100%; position: fixed; bottom: 0; left: 0; height: 40vh; border-left: none; border-top: 1px solid var(--border); z-index: 100; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>AETHERIS</h1>
+  <div class="subtitle">Clash of the Primal Shards &mdash; Card Gallery</div>
+</div>
+
+<div class="controls">
+  <div class="control-group">
+    <button class="load-btn" onclick="document.getElementById('fileInput').click()">
+      Load Card Files
+    </button>
+    <input type="file" id="fileInput" accept=".json" multiple>
+    <span id="loadStatus" style="font-size:0.75rem; color:var(--text-muted);">No cards loaded</span>
+  </div>
+
+  <div class="control-group">
+    <label>Domain</label>
+    <button class="domain-btn active" data-domain="All" onclick="filterDomain(this)">All</button>
+    <button class="domain-btn" data-domain="Pyraxis" onclick="filterDomain(this)">🔥 Pyraxis</button>
+    <button class="domain-btn" data-domain="Tideborn" onclick="filterDomain(this)">🌊 Tideborn</button>
+    <button class="domain-btn" data-domain="Verdantis" onclick="filterDomain(this)">🌿 Verdantis</button>
+    <button class="domain-btn" data-domain="Luminara" onclick="filterDomain(this)">✨ Luminara</button>
+    <button class="domain-btn" data-domain="Umbrath" onclick="filterDomain(this)">🌑 Umbrath</button>
+  </div>
+
+  <div class="control-group">
+    <label>Type</label>
+    <select id="typeFilter" onchange="renderCards()">
+      <option value="All">All Types</option>
+      <option value="Entity">Entity</option>
+      <option value="Rite">Rite</option>
+      <option value="Relic">Relic</option>
+      <option value="Ward">Ward</option>
+      <option value="Primal Shard">Primal Shard</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Rarity</label>
+    <select id="rarityFilter" onchange="renderCards()">
+      <option value="All">All Rarities</option>
+      <option value="Common">Common</option>
+      <option value="Uncommon">Uncommon</option>
+      <option value="Rare">Rare</option>
+      <option value="Mythic">Mythic</option>
+      <option value="Primal">Primal</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <label>Sort</label>
+    <select id="sortBy" onchange="renderCards()">
+      <option value="id">ID</option>
+      <option value="name">Name</option>
+      <option value="cost">Cost</option>
+      <option value="power">Power</option>
+      <option value="toughness">Toughness</option>
+      <option value="rarity">Rarity</option>
+    </select>
+  </div>
+
+  <div class="control-group">
+    <input type="text" class="search-input" id="searchInput" placeholder="Search cards..." oninput="renderCards()">
+  </div>
+
+  <div class="control-group">
+    <label>Art</label>
+    <button class="domain-btn active" id="artToggle" onclick="toggleArt()" data-domain="All" style="font-size:0.7rem">AI Art: ON</button>
+  </div>
+</div>
+
+<div class="stats-bar" id="statsBar">
+  <div class="stat">Total: <span class="stat-value" id="statTotal">0</span></div>
+  <div class="stat">Showing: <span class="stat-value" id="statShowing">0</span></div>
+  <div class="stat" style="color:var(--pyraxis)">🔥 <span class="stat-value" id="statPyraxis">0</span></div>
+  <div class="stat" style="color:var(--tideborn)">🌊 <span class="stat-value" id="statTideborn">0</span></div>
+  <div class="stat" style="color:var(--verdantis)">🌿 <span class="stat-value" id="statVerdantis">0</span></div>
+  <div class="stat" style="color:var(--luminara)">✨ <span class="stat-value" id="statLuminara">0</span></div>
+  <div class="stat" style="color:var(--umbrath)">🌑 <span class="stat-value" id="statUmbrath">0</span></div>
+</div>
+
+<div class="main-layout">
+  <div class="gallery" id="gallery">
+    <div class="empty-state">
+      <h2>Welcome to AETHERIS</h2>
+      <p>Click <strong>Load Card Files</strong> above and select the JSON files from the <code>cards/</code> folder to browse all 150 cards.</p>
+    </div>
+  </div>
+
+  <div class="sidebar" id="sidebar">
+    <h3>Deck Builder</h3>
+    <div class="deck-count" id="deckCount">0 / 40-60 cards</div>
+    <div id="deckList"></div>
+    <button class="export-btn" onclick="exportDeck()">Export Deck List</button>
+    <button class="export-btn" style="margin-top:0.3rem; background:rgba(239,68,68,0.2); color:#FCA5A5; border-color:rgba(239,68,68,0.3);" onclick="clearDeck()">Clear Deck</button>
+  </div>
+</div>
+
+<button class="sidebar-toggle" onclick="toggleSidebar()">DECK BUILDER</button>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script>
+const DOMAIN_COLORS = {
+  Pyraxis: '#DC2626',
+  Tideborn: '#0891B2',
+  Verdantis: '#059669',
+  Luminara: '#D4AF37',
+  Umbrath: '#7C3AED'
+};
+const DOMAIN_ICONS = {
+  Pyraxis: '🔥', Tideborn: '🌊', Verdantis: '🌿', Luminara: '✨', Umbrath: '🌑'
+};
+const RARITY_ORDER = { Common: 0, Uncommon: 1, Rare: 2, Mythic: 3, Primal: 4 };
+
+let allCards = [];
+let activeDomain = 'All';
+let deck = [];
+const imageCache = {};
+let artEnabled = true;
+
+function toggleArt() {
+  artEnabled = !artEnabled;
+  const btn = document.getElementById('artToggle');
+  btn.textContent = artEnabled ? 'AI Art: ON' : 'AI Art: OFF';
+  btn.classList.toggle('active', artEnabled);
+  renderCards();
+}
+
+function getArtUrl(card, width = 400, height = 280) {
+  const domainStyle = {
+    Pyraxis: 'volcanic landscape, crimson orange flames, dark fantasy',
+    Tideborn: 'deep ocean, bioluminescent, cyan blue, dark fantasy',
+    Verdantis: 'ancient forest, emerald green, golden light, dark fantasy',
+    Luminara: 'crystal spires, golden radiant light, angelic, dark fantasy',
+    Umbrath: 'twilight ruins, purple shadow, spectral, dark fantasy'
+  };
+  const style = domainStyle[card.domain] || 'dark fantasy';
+  const prompt = `${card.art_description}, ${style}, trading card game art, detailed illustration, dramatic lighting, no text, no words, no letters`;
+  const seed = hashCode(card.id);
+  return `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${width}&height=${height}&seed=${seed}&nologo=true&model=flux`;
+}
+
+function hashCode(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function onImgLoad(img) {
+  img.classList.remove('loading');
+  img.classList.add('loaded');
+  const spinner = img.parentElement.querySelector('.art-spinner');
+  if (spinner) spinner.style.display = 'none';
+  const fallback = img.parentElement.querySelector('.art-fallback');
+  if (fallback) fallback.style.display = 'none';
+}
+
+function onImgError(img) {
+  img.classList.add('error');
+  const spinner = img.parentElement.querySelector('.art-spinner');
+  if (spinner) spinner.style.display = 'none';
+  const fallback = img.parentElement.querySelector('.art-fallback');
+  if (fallback) fallback.style.display = 'flex';
+}
+
+// File loading
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  const files = Array.from(e.target.files);
+  let loaded = 0;
+  for (const file of files) {
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (data.cards && Array.isArray(data.cards)) {
+        // Remove existing cards of same domain to allow reload
+        const domain = data.domain || (data.cards[0] && data.cards[0].domain);
+        if (domain) {
+          allCards = allCards.filter(c => c.domain !== domain);
+        }
+        allCards.push(...data.cards);
+        loaded++;
+      }
+    } catch (err) {
+      console.error('Error loading file:', file.name, err);
+    }
+  }
+  document.getElementById('loadStatus').textContent = `${allCards.length} cards loaded from ${loaded} file(s)`;
+  updateStats();
+  renderCards();
+});
+
+function parseCost(cost) {
+  if (!cost) return { total: 0, parts: [] };
+  const parts = [];
+  let total = 0;
+  let generic = '';
+  for (const ch of cost) {
+    if (ch >= '0' && ch <= '9') {
+      generic += ch;
+    } else {
+      if (generic) { const n = parseInt(generic); parts.push({ type: 'generic', value: n }); total += n; generic = ''; }
+      const domainMap = { P: 'Pyraxis', T: 'Tideborn', V: 'Verdantis', L: 'Luminara', U: 'Umbrath' };
+      if (domainMap[ch]) { parts.push({ type: 'domain', value: ch, domain: domainMap[ch] }); total++; }
+    }
+  }
+  if (generic) { const n = parseInt(generic); parts.push({ type: 'generic', value: n }); total += n; }
+  return { total, parts };
+}
+
+function renderCost(cost, large) {
+  const { parts } = parseCost(cost);
+  return parts.map(p => {
+    if (p.type === 'generic') return `<span class="cost-generic">${p.value}</span>`;
+    return `<span class="cost-pip" style="background:${DOMAIN_COLORS[p.domain]}">${p.value}</span>`;
+  }).join('');
+}
+
+function renderCardHTML(card) {
+  const color = DOMAIN_COLORS[card.domain] || '#666';
+  const icon = DOMAIN_ICONS[card.domain] || '';
+  const keywords = (card.keywords || []).filter(k => k);
+  const hasStats = card.power !== null && card.power !== undefined;
+
+  let bodyHTML = '';
+  if (keywords.length) {
+    bodyHTML += `<div class="card-keywords">${keywords.map(k =>
+      `<span class="keyword-tag" style="color:${color};border-color:${color}40">${k}</span>`
+    ).join('')}</div>`;
+  }
+  if (card.ability) bodyHTML += `<div class="card-ability">${card.ability}</div>`;
+  if (card.trigger) bodyHTML += `<div class="card-ability" style="color:#F59E0B;font-size:0.65rem">Trigger: ${card.trigger}</div>`;
+  if (card.flavor_text) bodyHTML += `<div class="card-flavor">"${card.flavor_text}"</div>`;
+  if (card.shatter) bodyHTML += `<div class="card-shatter">&#x27E1; Shatter: ${card.shatter}</div>`;
+
+  return `
+    <div class="card" data-domain="${card.domain}" data-id="${card.id}" onclick="openModal('${card.id}')">
+      <div class="card-header">
+        <div class="card-cost">${renderCost(card.cost)}</div>
+        <span class="rarity-gem ${card.rarity}"></span>
+      </div>
+      <div class="card-art">
+        ${artEnabled ? `
+          <div class="art-spinner"></div>
+          <img class="loading" src="${getArtUrl(card)}" alt="${card.name}" loading="lazy" onload="onImgLoad(this)" onerror="onImgError(this)">
+          <div class="art-fallback">${card.art_description || ''}</div>
+        ` : `<div class="art-fallback" style="display:flex">${card.art_description || ''}</div>`}
+      </div>
+      <div class="card-name-section">
+        <div class="card-name">${card.name}</div>
+        <div class="card-type-line">${card.type} — ${icon} ${card.domain}</div>
+      </div>
+      <div class="card-body">${bodyHTML}</div>
+      <div class="card-footer">
+        ${hasStats ? `<span class="stat-badge power-badge">${card.power}</span>` : '<span></span>'}
+        <span class="card-id">${card.id} · ${card.rarity}</span>
+        ${hasStats ? `<span class="stat-badge toughness-badge">${card.toughness}</span>` : '<span></span>'}
+      </div>
+    </div>
+  `;
+}
+
+function getFilteredCards() {
+  const typeFilter = document.getElementById('typeFilter').value;
+  const rarityFilter = document.getElementById('rarityFilter').value;
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const sortBy = document.getElementById('sortBy').value;
+
+  let cards = allCards.filter(c => {
+    if (activeDomain !== 'All' && c.domain !== activeDomain) return false;
+    if (typeFilter !== 'All' && c.type !== typeFilter) return false;
+    if (rarityFilter !== 'All' && c.rarity !== rarityFilter) return false;
+    if (search) {
+      const haystack = `${c.name} ${c.ability || ''} ${c.keywords?.join(' ') || ''} ${c.flavor_text || ''}`.toLowerCase();
+      if (!haystack.includes(search)) return false;
+    }
+    return true;
+  });
+
+  cards.sort((a, b) => {
+    switch (sortBy) {
+      case 'name': return a.name.localeCompare(b.name);
+      case 'cost': return parseCost(a.cost).total - parseCost(b.cost).total;
+      case 'power': return (b.power || 0) - (a.power || 0);
+      case 'toughness': return (b.toughness || 0) - (a.toughness || 0);
+      case 'rarity': return (RARITY_ORDER[b.rarity] || 0) - (RARITY_ORDER[a.rarity] || 0);
+      default: return a.id.localeCompare(b.id);
+    }
+  });
+
+  return cards;
+}
+
+function renderCards() {
+  const gallery = document.getElementById('gallery');
+  const cards = getFilteredCards();
+  document.getElementById('statShowing').textContent = cards.length;
+
+  if (cards.length === 0 && allCards.length > 0) {
+    gallery.innerHTML = '<div class="empty-state"><h2>No Matches</h2><p>No cards match your current filters. Try adjusting your search or filter criteria.</p></div>';
+    return;
+  }
+  if (allCards.length === 0) {
+    gallery.innerHTML = '<div class="empty-state"><h2>Welcome to AETHERIS</h2><p>Click <strong>Load Card Files</strong> above and select the JSON files from the <code>cards/</code> folder to browse all 150 cards.</p></div>';
+    return;
+  }
+
+  gallery.innerHTML = cards.map(renderCardHTML).join('');
+}
+
+function filterDomain(btn) {
+  document.querySelectorAll('.domain-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  activeDomain = btn.dataset.domain;
+  renderCards();
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = allCards.length;
+  document.getElementById('statPyraxis').textContent = allCards.filter(c => c.domain === 'Pyraxis').length;
+  document.getElementById('statTideborn').textContent = allCards.filter(c => c.domain === 'Tideborn').length;
+  document.getElementById('statVerdantis').textContent = allCards.filter(c => c.domain === 'Verdantis').length;
+  document.getElementById('statLuminara').textContent = allCards.filter(c => c.domain === 'Luminara').length;
+  document.getElementById('statUmbrath').textContent = allCards.filter(c => c.domain === 'Umbrath').length;
+}
+
+// Modal
+function openModal(cardId) {
+  const card = allCards.find(c => c.id === cardId);
+  if (!card) return;
+  const color = DOMAIN_COLORS[card.domain] || '#666';
+  const icon = DOMAIN_ICONS[card.domain] || '';
+  const keywords = (card.keywords || []).filter(k => k);
+  const hasStats = card.power !== null && card.power !== undefined;
+
+  let bodyHTML = '';
+  if (keywords.length) {
+    bodyHTML += `<div class="card-keywords">${keywords.map(k =>
+      `<span class="keyword-tag" style="color:${color};border-color:${color}40">${k}</span>`
+    ).join('')}</div>`;
+  }
+  if (card.ability) bodyHTML += `<div class="card-ability">${card.ability}</div>`;
+  if (card.trigger) bodyHTML += `<div class="card-ability" style="color:#F59E0B">Trigger: ${card.trigger}</div>`;
+  if (card.flavor_text) bodyHTML += `<div class="card-flavor">"${card.flavor_text}"</div>`;
+  if (card.shatter) bodyHTML += `<div class="card-shatter">&#x27E1; Shatter: ${card.shatter}</div>`;
+
+  document.getElementById('modalCard').innerHTML = `
+    <button class="modal-close" onclick="closeModal()">&times;</button>
+    <div class="card-header" style="background:linear-gradient(135deg,${color}44,${color}11)">
+      <div class="card-cost">${renderCost(card.cost)}</div>
+      <span class="rarity-gem ${card.rarity}"></span>
+    </div>
+    <div class="card-art">
+      <div class="art-spinner"></div>
+      <img class="loading" src="${getArtUrl(card, 600, 400)}" alt="${card.name}" onload="onImgLoad(this)" onerror="onImgError(this)">
+      <div class="art-fallback">${card.art_description || ''}</div>
+    </div>
+    <div class="card-name-section">
+      <div class="card-name">${card.name}</div>
+      <div class="card-type-line">${card.type} — ${icon} ${card.domain}</div>
+    </div>
+    <div class="card-body">${bodyHTML}</div>
+    <div class="card-footer">
+      ${hasStats ? `<span class="stat-badge power-badge">${card.power}</span>` : '<span></span>'}
+      <span class="card-id">${card.id} · ${card.rarity}</span>
+      ${hasStats ? `<span class="stat-badge toughness-badge">${card.toughness}</span>` : '<span></span>'}
+    </div>
+    <div class="modal-actions">
+      <button onclick="addToDeck('${card.id}')">+ Add to Deck</button>
+    </div>
+  `;
+  document.getElementById('modalCard').style.border = `2px solid ${color}`;
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+// Deck Builder
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function addToDeck(cardId) {
+  const card = allCards.find(c => c.id === cardId);
+  if (!card) return;
+  const count = deck.filter(c => c.id === cardId).length;
+  if (card.rarity === 'Primal' && count >= 1) { alert('Only 1 Primal Shard per deck!'); return; }
+  if (count >= 3) { alert('Maximum 3 copies per card!'); return; }
+  deck.push(card);
+  renderDeck();
+}
+
+function removeFromDeck(idx) {
+  deck.splice(idx, 1);
+  renderDeck();
+}
+
+function renderDeck() {
+  const list = document.getElementById('deckList');
+  document.getElementById('deckCount').textContent = `${deck.length} / 40-60 cards`;
+
+  const grouped = {};
+  deck.forEach((c, i) => {
+    if (!grouped[c.id]) grouped[c.id] = { card: c, count: 0, indices: [] };
+    grouped[c.id].count++;
+    grouped[c.id].indices.push(i);
+  });
+
+  list.innerHTML = Object.values(grouped).map(g => `
+    <div class="deck-card-entry">
+      <span style="color:${DOMAIN_COLORS[g.card.domain]}">${g.count}x</span>
+      <span style="flex:1;margin-left:0.4rem">${g.card.name}</span>
+      <button class="remove-btn" onclick="removeFromDeck(${g.indices[g.indices.length-1]})">&times;</button>
+    </div>
+  `).join('');
+}
+
+function clearDeck() {
+  deck = [];
+  renderDeck();
+}
+
+function exportDeck() {
+  const grouped = {};
+  deck.forEach(c => {
+    if (!grouped[c.id]) grouped[c.id] = { card: c, count: 0 };
+    grouped[c.id].count++;
+  });
+  let text = `AETHERIS Deck (${deck.length} cards)\n${'='.repeat(40)}\n\n`;
+  const byDomain = {};
+  Object.values(grouped).forEach(g => {
+    const d = g.card.domain;
+    if (!byDomain[d]) byDomain[d] = [];
+    byDomain[d].push(g);
+  });
+  for (const [domain, cards] of Object.entries(byDomain)) {
+    text += `--- ${domain} ---\n`;
+    cards.sort((a, b) => a.card.name.localeCompare(b.card.name));
+    cards.forEach(g => { text += `${g.count}x ${g.card.name} (${g.card.cost})\n`; });
+    text += '\n';
+  }
+
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'aetheris-deck.txt';
+  a.click();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>
